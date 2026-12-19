@@ -108,7 +108,8 @@ export function drawGoalsChecklist(ctx, campaign, flight, x, y) {
     ctx.fillStyle = met[i] ? '#8fe3a8' : 'rgba(240,230,210,0.88)';
     ctx.fillText(met[i] ? '✓' : '○', x + 16, gy);
     ctx.fillStyle = met[i] ? '#eaffef' : 'rgba(240,230,210,0.88)';
-    ctx.fillText(goal, x + 40, gy);
+    const delivered = flight.parcelsAboard.filter((p) => p.delivered).length;
+    ctx.fillText(i === 0 ? `${goal} (${delivered}/8)` : goal, x + 40, gy);
   });
   ctx.restore();
 }
