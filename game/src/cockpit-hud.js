@@ -52,6 +52,13 @@ export function drawGauge(ctx, x, y, r, label, value, min, max, unit, dangerLow 
     ctx.lineTo(Math.cos(a) * (r - 4), Math.sin(a) * (r - 4));
     ctx.stroke();
   }
+  ctx.font = font(10.5, 800);
+  ctx.fillStyle = 'rgba(255,232,190,0.8)';
+  ctx.textAlign = 'center';
+  for (const [f, txt] of [[0, min], [0.5, Math.round((min + max) / 2)], [1, max]]) {
+    const a = Math.PI * 0.78 + f * Math.PI * 1.44;
+    ctx.fillText(String(txt), Math.cos(a) * (r - 21), Math.sin(a) * (r - 21) + 4);
+  }
   const needle = Math.PI * 0.78 + frac * Math.PI * 1.44;
   ctx.strokeStyle = '#ffd166';
   ctx.lineWidth = 3.6;
@@ -80,7 +87,25 @@ export function drawGauge(ctx, x, y, r, label, value, min, max, unit, dangerLow 
 }
 
 export function drawGaugeStrip(ctx, campaign, flight) {
-  panel(ctx, 196, 590, 888, 96, 'rgba(8,13,28,0.88)');
+  // Full-width lit instrument panel: system indicators, six labelled
+  // analog gauges with tick numbers, throttle quadrant, airframe state.
+  panel(ctx, 14, 586, 1252, 102, 'rgba(8,13,28,0.92)');
+  ctx.save();
+  const lamp = (x, y, text, on, color = '#8fe3a8') => {
+    ctx.fillStyle = on ? color : 'rgba(120,130,150,0.5)';
+    ctx.beginPath(); ctx.arc(x, y - 5, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.font = font(14.5, 900);
+    ctx.fillStyle = on ? '#fff3cf' : 'rgba(200,205,220,0.6)';
+    ctx.fillText(text, x + 14, y);
+  };
+  ctx.font = font(13, 900);
+  ctx.fillStyle = '#ffd166';
+  ctx.fillText('PANEL LIGHTS ON', 30, 612);
+  lamp(36, 640, flight.gear ? 'GEAR DOWN' : 'GEAR UP', flight.gear);
+  lamp(36, 666, flight.flaps ? 'FLAPS 2' : 'FLAPS UP', flight.flaps, '#7ad0ff');
+  lamp(150, 640, campaign.fuelKg < 25 ? 'LOW FUEL' : 'FUEL OK', campaign.fuelKg < 25, '#ff8a6b');
+  lamp(150, 666, flight.brakes ? 'BRAKES' : 'ROLLING', flight.brakes, '#ffd166');
+  ctx.restore();
   const gauges = [
     ['AIRSPEED', flight.speedKt, 0, 140, 'kt', false],
     ['ALTITUDE', flight.altitudeFt / 100, 0, 60, 'ft', false, `${Math.round(flight.altitudeFt)}ft`],
@@ -91,8 +116,34 @@ export function drawGaugeStrip(ctx, campaign, flight) {
   ];
   const faceColors = ['#2c4a6b', '#3a5c4a', '#6b4a2c', '#5c2c3a', '#2c5c5e', '#4a2c6b'];
   gauges.forEach((g, i) => {
-    drawGauge(ctx, 278 + i * 146, 632, 35, g[0], g[1], g[2], g[3], g[4], g[5], faceColors[i], g[6] || null);
+    drawGauge(ctx, 314 + i * 122, 630, 34, g[0], g[1], g[2], g[3], g[4], g[5], faceColors[i], g[6] || null);
   });
+  // Throttle quadrant + airframe percents, right end of the panel.
+  ctx.save();
+  ctx.font = font(13, 900);
+  ctx.fillStyle = '#ffd166';
+  ctx.fillText('THROTTLE', 1052, 612);
+  ctx.fillStyle = 'rgba(255,255,255,0.16)';
+  roundRect(ctx, 1074, 622, 16, 52, 7); ctx.fill();
+  const th = Math.max(0, Math.min(1, flight.throttle));
+  ctx.fillStyle = '#ff9f1c';
+  roundRect(ctx, 1074, 622 + (1 - th) * 52, 16, th * 52, 7); ctx.fill();
+  ctx.fillStyle = '#c22e3a';
+  ctx.beginPath(); ctx.arc(1082, 622 + (1 - th) * 52, 11, 0, Math.PI * 2); ctx.fill();
+  ctx.font = font(17, 900);
+  ctx.fillStyle = '#fff3cf';
+  ctx.fillText(`${Math.round(th * 100)}%`, 1058, 682);
+  ctx.font = font(13, 900);
+  ctx.fillStyle = '#ffd166';
+  ctx.fillText(`AIRFRAME ${hullAverage(campaign)}%`, 1136, 612);
+  ctx.font = font(13.5, 800);
+  HULL_PARTS.forEach((part, i) => {
+    const value = Math.round(campaign.hull[part]);
+    const short = { envelope: 'env', 'port engine': 'port', 'starboard engine': 'stbd', rudder: 'rud', 'cargo net': 'net', gondola: 'gon' }[part];
+    ctx.fillStyle = value > 60 ? 'rgba(240,230,210,0.95)' : value > 35 ? '#ffd166' : '#ff8a6b';
+    ctx.fillText(`${short} ${value}%`, 1136 + (i % 2) * 62, 638 + Math.floor(i / 2) * 22);
+  });
+  ctx.restore();
 }
 
 export function drawGoalsChecklist(ctx, campaign, flight, x, y) {
@@ -114,15 +165,15 @@ export function drawGoalsChecklist(ctx, campaign, flight, x, y) {
   ctx.restore();
 }
 
-export function drawChart(ctx, flight, x, y, w = 252, h = 128) {
+export function drawChart(ctx, flight, x, y, w = 300, h = 168) {
   panel(ctx, x, y, w, h, 'rgba(16,34,64,0.86)');
   ctx.save();
-  ctx.font = font(14, 900);
+  ctx.font = font(16, 900);
   ctx.fillStyle = '#ffd166';
-  ctx.fillText('ARCHIPELAGO CHART', x + 14, y + 24);
+  ctx.fillText('ARCHIPELAGO CHART', x + 14, y + 26);
   // Island blobs along the route.
-  const islands = [[0.08, 0.66, 17], [0.3, 0.4, 23], [0.52, 0.62, 15],
-    [0.7, 0.34, 20], [0.9, 0.55, 18]];
+  const islands = [[0.08, 0.66, 19], [0.3, 0.42, 25], [0.52, 0.62, 17],
+    [0.7, 0.38, 22], [0.9, 0.55, 20]];
   const islandColors = ['rgba(90,220,160,0.85)', 'rgba(240,200,90,0.85)',
     'rgba(120,200,255,0.85)', 'rgba(255,140,180,0.85)', 'rgba(190,150,255,0.85)'];
   islands.forEach(([fx, fy, r], i) => {
@@ -142,11 +193,18 @@ export function drawChart(ctx, flight, x, y, w = 252, h = 128) {
   const px = x + 22 + flight.x * (w - 46);
   const py = y + h - 26 - Math.sin(flight.x * Math.PI) * (h - 78);
   ctx.fillStyle = '#fff3cf';
-  ctx.beginPath(); ctx.arc(px, py, 6, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(px, py, 8, 0, Math.PI * 2); ctx.fill();
   ctx.strokeStyle = '#c96f35';
-  ctx.lineWidth = 2.6;
+  ctx.lineWidth = 3;
   ctx.stroke();
-  ctx.font = font(14, 800);
+  ctx.fillStyle = '#ffd166';
+  ctx.beginPath();
+  ctx.moveTo(px + 16, py); ctx.lineTo(px + 4, py - 6); ctx.lineTo(px + 4, py + 6);
+  ctx.closePath(); ctx.fill();
+  ctx.font = font(13, 900);
+  ctx.fillStyle = '#fff3cf';
+  ctx.fillText(`HDG ${String(Math.round(flight.headingDeg)).padStart(3, '0')}°`, px - 24, py + 30);
+  ctx.font = font(16, 900);
   ctx.fillStyle = '#ffe9a8';
   ctx.fillText(flight.sortie.from, x + 14, y + h - 8);
   const toText = `${flight.sortie.to} · ${distanceNmLeft(flight)} NM`;
@@ -231,6 +289,29 @@ export function drawDamageDiagram(ctx, campaign, x, y) {
 }
 
 export function drawDecisionPanel(ctx, decision, x, y, w = 560) {
+  if (w < 450) {
+    // Side panel: the action centre stays clear, choices stack.
+    const h = 250;
+    panel(ctx, x, y, w, h, 'rgba(52,14,44,0.93)');
+    ctx.save();
+    drawCaptainPortrait(ctx, x + 52, y + 54, 92, decision.captain);
+    ctx.font = font(16, 900);
+    ctx.fillStyle = '#ff9d7a';
+    ctx.fillText('MANIFEST READ', x + 108, y + 32);
+    ctx.fillText('PIRATE INTERCEPT', x + 108, y + 54);
+    ctx.font = font(16.5, 800);
+    ctx.fillStyle = '#fff3cf';
+    wrapText(ctx, decision.captain.name, x + 108, y + 78, w - 122, 20);
+    ctx.font = font(14.5, 700);
+    ctx.fillStyle = 'rgba(255,232,200,0.92)';
+    wrapText(ctx, `"${decision.captain.radio}"`, x + 16, y + 116, w - 32, 19);
+    choiceBox(ctx, x + 12, y + 134, w - 24, 54, '[1] SURRENDER',
+      `${decision.surrenderText} · grade cap ${decision.gradeCap}`, '#a02040');
+    choiceBox(ctx, x + 12, y + 192, w - 24, 54, '[2] RUN',
+      `burn ${decision.runFuelKg}kg fuel · hull risk ${decision.runHullRisk}% · keep prize`, '#0f7a5c');
+    ctx.restore();
+    return;
+  }
   const h = 202;
   panel(ctx, x, y, w, h, 'rgba(52,14,44,0.92)');
   ctx.save();
@@ -244,7 +325,6 @@ export function drawDecisionPanel(ctx, decision, x, y, w = 560) {
   ctx.font = font(16, 700);
   ctx.fillStyle = 'rgba(255,232,200,0.92)';
   wrapText(ctx, `"${decision.captain.radio}"`, x + 156, y + 84, w - 174, 20);
-  // Two costed choices, numbers from the flight model.
   const bw = (w - 36) / 2;
   choiceBox(ctx, x + 12, y + 122, bw, 70, '[1] SURRENDER',
     `${decision.surrenderText} · grade cap ${decision.gradeCap}`, '#a02040');
@@ -261,12 +341,13 @@ function choiceBox(ctx, x, y, w, h, title, body, fill) {
   ctx.strokeStyle = 'rgba(255,220,160,0.75)';
   ctx.lineWidth = 1.8;
   ctx.stroke();
-  ctx.font = font(19, 900);
+  const compact = h < 60;
+  ctx.font = font(compact ? 17 : 19, 900);
   ctx.fillStyle = '#fff8e6';
-  ctx.fillText(title, x + 14, y + 25);
-  ctx.font = font(13.5, 700);
+  ctx.fillText(title, x + 14, y + (compact ? 21 : 25));
+  ctx.font = font(compact ? 12.5 : 13.5, 700);
   ctx.fillStyle = 'rgba(255,240,214,0.95)';
-  wrapText(ctx, body, x + 14, y + 46, w - 26, 16);
+  wrapText(ctx, body, x + 14, y + (compact ? 39 : 46), w - 26, compact ? 14 : 16);
   ctx.restore();
 }
 
