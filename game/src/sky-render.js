@@ -708,3 +708,221 @@ export function drawCaptainPortrait(ctx, x, y, size, captain) {
   ctx.stroke();
   ctx.restore();
 }
+
+// Chase view of the courier: camera behind-above, tail fins nearest the
+// viewer, envelope foreshortened toward the sun, gondola + parcel net
+// below, side engines with prop discs facing the camera. Original
+// GARUDA POST subject in the champion class's camera language.
+export function drawChaseAirship(ctx, x, y, scale = 1, opts = {}) {
+  const { t = 0, roll = 0 } = opts;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(roll);
+  ctx.scale(scale, scale);
+  // Sea shadow below, offset toward the sun road.
+  ctx.fillStyle = 'rgba(8,30,40,0.32)';
+  ctx.beginPath(); ctx.ellipse(40, 330, 300, 34, -0.06, 0, Math.PI * 2); ctx.fill();
+
+  // Tail fins nearest camera: big cross at the tail (left), brass tips.
+  ctx.fillStyle = '#7a3418';
+  ctx.beginPath(); // upper fin
+  ctx.moveTo(-252, -30); ctx.lineTo(-338, -178); ctx.lineTo(-272, -188);
+  ctx.lineTo(-196, -62); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); // lower fin
+  ctx.moveTo(-248, 44); ctx.lineTo(-322, 168); ctx.lineTo(-252, 168);
+  ctx.lineTo(-188, 62); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#f2c14e';
+  ctx.beginPath();
+  ctx.moveTo(-338, -178); ctx.lineTo(-272, -188); ctx.lineTo(-262, -156);
+  ctx.lineTo(-318, -148); ctx.closePath(); ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(-322, 168); ctx.lineTo(-252, 168); ctx.lineTo(-244, 138);
+  ctx.lineTo(-302, 140); ctx.closePath(); ctx.fill();
+  // Horizontal stabilisers sweeping toward camera.
+  ctx.fillStyle = '#8a3f22';
+  ctx.beginPath();
+  ctx.moveTo(-236, 6); ctx.lineTo(-392, 78); ctx.lineTo(-368, 108);
+  ctx.lineTo(-210, 44); ctx.closePath(); ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(-228, -14); ctx.lineTo(-366, -84); ctx.lineTo(-338, -104);
+  ctx.lineTo(-198, -40); ctx.closePath(); ctx.fill();
+
+  // Envelope: wide at tail, tapering to the nose toward the sun (right).
+  const envPath = () => {
+    ctx.beginPath();
+    ctx.moveTo(-292, 8);
+    ctx.bezierCurveTo(-286, -118, -120, -172, 60, -158);
+    ctx.bezierCurveTo(220, -146, 338, -72, 356, -6);
+    ctx.bezierCurveTo(340, 58, 214, 118, 52, 128);
+    ctx.bezierCurveTo(-128, 138, -284, 112, -292, 8);
+    ctx.closePath();
+  };
+  const env = ctx.createLinearGradient(0, -170, 0, 140);
+  env.addColorStop(0, '#ffe3b0');
+  env.addColorStop(0.3, '#d97e3f');
+  env.addColorStop(0.68, '#a34a24');
+  env.addColorStop(1, '#55260f');
+  envPath(); ctx.fillStyle = env; ctx.fill();
+  ctx.save();
+  envPath(); ctx.clip();
+  // Foreshortened ribs: tall near tail, compressed toward nose.
+  ctx.strokeStyle = 'rgba(60,26,14,0.4)';
+  ctx.lineWidth = 3.4;
+  const ribs = [[-238, 128], [-168, 148], [-92, 158], [-8, 156], [78, 146],
+    [156, 128], [224, 102], [280, 72], [322, 40]];
+  for (const [rx, rh] of ribs) {
+    ctx.beginPath(); ctx.ellipse(rx, -8, 26, rh, 0.1, 0, Math.PI * 2); ctx.stroke();
+  }
+  const patchTones = ['rgba(255,170,80,0.32)', 'rgba(160,60,90,0.3)',
+    'rgba(240,220,140,0.3)', 'rgba(60,160,140,0.28)', 'rgba(70,110,200,0.26)',
+    'rgba(200,90,40,0.3)'];
+  ribs.forEach(([rx], i) => {
+    ctx.fillStyle = patchTones[i % patchTones.length];
+    ctx.fillRect(rx - 34, -180, 68, 340);
+  });
+  // Lit belly stripe following the taper.
+  ctx.fillStyle = '#f2c14e';
+  ctx.beginPath();
+  ctx.moveTo(-292, 44); ctx.quadraticCurveTo(40, 92, 352, 22);
+  ctx.lineTo(350, 44); ctx.quadraticCurveTo(40, 116, -290, 68);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = 'rgba(255,244,205,0.55)';
+  ctx.beginPath();
+  ctx.moveTo(-280, -96); ctx.quadraticCurveTo(60, -150, 330, -52);
+  ctx.quadraticCurveTo(60, -118, -272, -66); ctx.closePath(); ctx.fill();
+  // Sun rim on the nose.
+  const rim = ctx.createRadialGradient(340, -10, 8, 340, -10, 190);
+  rim.addColorStop(0, 'rgba(255,230,160,0.75)');
+  rim.addColorStop(1, 'rgba(255,200,100,0)');
+  ctx.fillStyle = rim; ctx.fillRect(120, -190, 260, 360);
+  ctx.restore();
+  envPath();
+  ctx.strokeStyle = 'rgba(52,22,10,0.55)'; ctx.lineWidth = 3; ctx.stroke();
+
+  // Garuda emblem + name across the envelope, readable at thumbnail.
+  ctx.save();
+  ctx.translate(6, -58); ctx.rotate(-0.03);
+  ctx.fillStyle = '#fff3cf';
+  for (const side of [-1, 1]) {
+    ctx.save(); ctx.scale(side, 1);
+    for (let i = 0; i < 4; i++) {
+      ctx.beginPath();
+      ctx.ellipse(34 + i * 22, -8 + i * 11, 38 - i * 5, 10.5, -0.5 + i * 0.16, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+  ctx.beginPath(); ctx.ellipse(0, 8, 16, 27, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(0, -27, 12.5, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(10, -29); ctx.lineTo(30, -22); ctx.lineTo(10, -16);
+  ctx.closePath(); ctx.fill();
+  ctx.restore();
+  ctx.save();
+  ctx.rotate(-0.025);
+  ctx.font = font(47, 900);
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#fff8e6';
+  ctx.shadowColor = 'rgba(40,16,6,0.7)'; ctx.shadowBlur = 5;
+  ctx.fillText('GARUDA POST', 18, 42);
+  ctx.restore();
+
+  // Rigging down to the gondola.
+  ctx.strokeStyle = 'rgba(30,18,12,0.9)'; ctx.lineWidth = 3.4;
+  for (const [ex, gx] of [[-190, -128], [-60, -62], [90, 58], [210, 140]]) {
+    ctx.beginPath(); ctx.moveTo(ex, 104); ctx.lineTo(gx, 172); ctx.stroke();
+  }
+  // Gondola in perspective: wide near end, lit windows receding.
+  const gon = ctx.createLinearGradient(0, 168, 0, 258);
+  gon.addColorStop(0, '#96632f'); gon.addColorStop(0.5, '#633d1d');
+  gon.addColorStop(1, '#38220f');
+  ctx.fillStyle = gon;
+  ctx.beginPath();
+  ctx.moveTo(-168, 176); ctx.lineTo(196, 164);
+  ctx.quadraticCurveTo(224, 216, 128, 244);
+  ctx.lineTo(-108, 252);
+  ctx.quadraticCurveTo(-184, 232, -168, 176);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#d9a441'; ctx.fillRect(-168, 172, 366, 8);
+  for (let i = 0; i < 7; i++) {
+    const wx = -128 + i * 46;
+    const wh = 34 - i * 1.6;
+    const lit = ctx.createRadialGradient(wx, 208, 2, wx, 208, 20);
+    lit.addColorStop(0, '#fff6cf'); lit.addColorStop(1, 'rgba(255,176,66,0.18)');
+    ctx.fillStyle = lit;
+    roundRect(ctx, wx - 15, 208 - wh / 2, 30, wh, 8); ctx.fill();
+    ctx.strokeStyle = '#2c1a0c'; ctx.lineWidth = 2.6; ctx.stroke();
+  }
+  // Parcel net + coloured parcels under the gondola.
+  ctx.strokeStyle = 'rgba(24,16,10,0.92)'; ctx.lineWidth = 2.4;
+  for (let i = 0; i < 6; i++) {
+    ctx.beginPath();
+    ctx.moveTo(-104 + i * 42, 248);
+    ctx.quadraticCurveTo(-86 + i * 38, 296, -52 + i * 28, 302);
+    ctx.stroke();
+  }
+  const parcelColors = ['#e4572e', '#2a9d8f', '#e9c46a', '#9b5de5', '#ef476f', '#118ab2'];
+  for (let i = 0; i < 6; i++) {
+    ctx.fillStyle = parcelColors[i];
+    roundRect(ctx, -96 + i * 36, 262 + (i % 2) * 10, 33, 29, 3); ctx.fill();
+    ctx.strokeStyle = 'rgba(60,36,16,0.85)'; ctx.lineWidth = 1.8; ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(-96 + i * 36 + 16, 262 + (i % 2) * 10);
+    ctx.lineTo(-96 + i * 36 + 16, 291 + (i % 2) * 10); ctx.stroke();
+  }
+  // Bunting sweeping from tail to nose + harbour lanterns.
+  const flagColors = ['#e4572e', '#f2c14e', '#2a9d8f', '#ef476f', '#7ad0ff',
+    '#8fe3a8', '#e0aaff', '#ffb26b'];
+  ctx.strokeStyle = 'rgba(30,18,12,0.85)'; ctx.lineWidth = 2.2;
+  ctx.beginPath(); ctx.moveTo(-268, 62);
+  ctx.quadraticCurveTo(30, 150, 330, 30); ctx.stroke();
+  for (let i = 0; i < 17; i++) {
+    const f = i / 16;
+    const fx = -268 + f * 598;
+    const fy = 62 + Math.sin(f * Math.PI) * 52 - f * 32;
+    const fs = 26 - f * 9;
+    ctx.fillStyle = flagColors[i % flagColors.length];
+    ctx.beginPath();
+    ctx.moveTo(fx, fy); ctx.lineTo(fx + fs, fy + 2); ctx.lineTo(fx + fs / 2, fy + fs + 6);
+    ctx.closePath(); ctx.fill();
+  }
+  for (let i = 0; i < 9; i++) {
+    const lx = -148 + i * 40;
+    const ly = 262 + Math.sin(t * 2.2 + i * 1.3) * 3;
+    const gl = ctx.createRadialGradient(lx, ly, 1, lx, ly, 17);
+    gl.addColorStop(0, '#fff6cf');
+    gl.addColorStop(0.45, flagColors[(i * 3) % flagColors.length]);
+    gl.addColorStop(1, 'rgba(255,180,80,0)');
+    ctx.fillStyle = gl;
+    ctx.beginPath(); ctx.ellipse(lx, ly, 11, 14, 0, 0, Math.PI * 2); ctx.fill();
+  }
+  // Side engines: nacelles with prop discs facing the camera.
+  for (const [ex, ey, er] of [[-196, 168, 52], [212, 146, 42]]) {
+    ctx.fillStyle = '#3d2a18';
+    roundRect(ctx, ex - 24, ey - 42, 48, 84, 16); ctx.fill();
+    ctx.fillStyle = '#d9a441'; ctx.fillRect(ex - 24, ey - 8, 48, 7);
+    ctx.save();
+    ctx.translate(ex, ey);
+    ctx.fillStyle = 'rgba(245,225,185,0.16)';
+    ctx.beginPath(); ctx.arc(0, 0, er, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,240,205,0.5)'; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.arc(0, 0, er, 0, Math.PI * 2); ctx.stroke();
+    ctx.rotate(t * 20 + ex);
+    ctx.fillStyle = 'rgba(240,220,180,0.92)';
+    for (let i = 0; i < 3; i++) {
+      ctx.rotate((Math.PI * 2) / 3);
+      ctx.beginPath(); ctx.ellipse(0, -er * 0.55, 8, er * 0.52, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+    ctx.fillStyle = '#ffe9a8';
+    ctx.beginPath(); ctx.arc(ex, ey, 7, 0, Math.PI * 2); ctx.fill();
+  }
+  // Nose lamp beam toward the ring ahead.
+  const beam = ctx.createLinearGradient(356, 0, 560, 90);
+  beam.addColorStop(0, 'rgba(255,240,190,0.5)');
+  beam.addColorStop(1, 'rgba(255,240,190,0)');
+  ctx.fillStyle = beam;
+  ctx.beginPath();
+  ctx.moveTo(350, -14); ctx.lineTo(566, 52); ctx.lineTo(566, 132); ctx.lineTo(346, 26);
+  ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
