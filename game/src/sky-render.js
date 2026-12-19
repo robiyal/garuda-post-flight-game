@@ -62,7 +62,8 @@ export function drawSky(ctx, t = 0, storm = 0.35) {
   const sky = ctx.createLinearGradient(0, 0, 0, H);
   sky.addColorStop(0, '#101a38');
   sky.addColorStop(0.2, '#26305e');
-  sky.addColorStop(0.36, '#4a2a5e');
+  sky.addColorStop(0.36, '#3a2a6e');
+  sky.addColorStop(0.44, '#14586e');
   sky.addColorStop(0.5, '#7a3555');
   sky.addColorStop(0.62, '#b34a3c');
   sky.addColorStop(0.74, '#e8833a');
@@ -92,7 +93,9 @@ export function drawSky(ctx, t = 0, storm = 0.35) {
     const cy = 38 + (i % 5) * 34 + Math.sin(i * 2.3) * 12;
     const r = 52 + (i % 4) * 26;
     const cloud = ctx.createRadialGradient(cx, cy + r * 0.4, 6, cx, cy, r);
-    cloud.addColorStop(0, `rgba(255,166,92,${0.20 + storm * 0.12})`);
+    const cloudTints = ['255,166,92', '255,120,150', '140,200,220',
+      '190,150,255', '255,200,110', '120,230,190'];
+    cloud.addColorStop(0, `rgba(${cloudTints[i % cloudTints.length]},${0.20 + storm * 0.12})`);
     cloud.addColorStop(0.55, 'rgba(58,44,84,0.72)');
     cloud.addColorStop(1, 'rgba(30,30,62,0)');
     ctx.fillStyle = cloud;
@@ -100,11 +103,30 @@ export function drawSky(ctx, t = 0, storm = 0.35) {
   }
   ctx.restore();
 
+  // Storm-light ribbons: teal, violet and magenta bands under the cloud bank.
+  ctx.save();
+  const ribbons = ['rgba(32,200,190,0.16)', 'rgba(150,90,255,0.15)',
+    'rgba(255,80,160,0.13)', 'rgba(80,160,255,0.14)', 'rgba(120,255,170,0.10)'];
+  ribbons.forEach((color, i) => {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    const baseY = 150 + i * 44;
+    ctx.moveTo(-20, baseY + Math.sin(t + i) * 8);
+    for (let x = 0; x <= W; x += 80) {
+      ctx.lineTo(x, baseY + Math.sin(x / 190 + i * 1.6 + t * 0.6) * 26);
+    }
+    ctx.lineTo(W + 20, baseY + 30);
+    ctx.lineTo(-20, baseY + 30);
+    ctx.closePath(); ctx.fill();
+  });
+  ctx.restore();
+
   // Sea with a sun road.
   const sea = ctx.createLinearGradient(0, 500, 0, H);
   sea.addColorStop(0, '#8a5240');
   sea.addColorStop(0.18, '#5e4a63');
-  sea.addColorStop(0.38, '#2e5a6b');
+  sea.addColorStop(0.38, '#14707e');
+  sea.addColorStop(0.5, '#1a7a5e');
   sea.addColorStop(0.62, '#1d4258');
   sea.addColorStop(0.84, '#14324a');
   sea.addColorStop(1, '#0d2236');
@@ -125,9 +147,9 @@ export function drawSky(ctx, t = 0, storm = 0.35) {
   }
   ctx.restore();
 
-  islandLayer(ctx, 512, 46, 'rgba(74,52,84,0.85)', 1.3, 2);
-  islandLayer(ctx, 548, 38, 'rgba(38,52,74,0.94)', 4.1, -1);
-  islandLayer(ctx, 604, 30, '#16283d', 7.7, -1);
+  islandLayer(ctx, 512, 46, 'rgba(96,52,110,0.88)', 1.3, 2);
+  islandLayer(ctx, 548, 38, 'rgba(24,84,84,0.94)', 4.1, -1);
+  islandLayer(ctx, 604, 30, '#14382e', 7.7, -1);
 
   // Lighthouse on the near island, beam sweeping.
   ctx.save();
@@ -295,12 +317,12 @@ export function drawRunwayIsland(ctx, x, y, scale = 1) {
 export function drawAirship(ctx, x, y, scale, opts = {}) {
   const {
     roll = 0, hull = '#c96f35', hullDark = '#8a3f22', stripe = '#f2c14e',
-    label = 'GARUDA POST', pirate = false, t = 0, damage = 0,
+    label = 'GARUDA POST', pirate = false, t = 0, damage = 0, flip = false,
   } = opts;
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(roll);
-  ctx.scale(scale, scale);
+  ctx.scale(scale * (flip ? -1 : 1), scale);
 
   // Tail fins.
   ctx.fillStyle = hullDark;
@@ -338,8 +360,12 @@ export function drawAirship(ctx, x, y, scale, opts = {}) {
     ctx.stroke();
   }
   // Patched envelope panels: alternating copper, brass and canvas tones.
-  const patchTones = ['rgba(255,190,110,0.20)', 'rgba(120,60,30,0.20)',
-    'rgba(240,220,170,0.16)', 'rgba(90,40,60,0.18)', 'rgba(60,110,110,0.16)'];
+  const patchTones = pirate
+    ? ['rgba(20,16,28,0.5)', 'rgba(140,24,36,0.38)', 'rgba(16,90,96,0.3)',
+      'rgba(96,32,120,0.32)', 'rgba(28,70,140,0.3)', 'rgba(150,90,20,0.3)']
+    : ['rgba(255,170,80,0.34)', 'rgba(160,60,90,0.3)',
+      'rgba(240,220,140,0.3)', 'rgba(60,160,140,0.28)', 'rgba(70,110,200,0.26)',
+      'rgba(200,90,40,0.3)'];
   for (let i = 0; i < 10; i++) {
     ctx.fillStyle = patchTones[i % patchTones.length];
     ctx.fillRect(-228 + i * 52, -124, 52, 248);
@@ -362,7 +388,8 @@ export function drawAirship(ctx, x, y, scale, opts = {}) {
   if (pirate) {
     ctx.font = font(64, 900);
     ctx.textAlign = 'center';
-    ctx.fillText('§', 0, 24);
+    if (flip) { ctx.save(); ctx.scale(-1, 1); ctx.fillText('§', 0, 24); ctx.restore(); }
+    else ctx.fillText('§', 0, 24);
   } else {
     for (const side of [-1, 1]) {
       ctx.save();
@@ -387,7 +414,8 @@ export function drawAirship(ctx, x, y, scale, opts = {}) {
   ctx.textAlign = 'center';
   ctx.shadowColor = 'rgba(40,16,6,0.65)';
   ctx.shadowBlur = 4;
-  ctx.fillText(label, 42, 74);
+  if (flip) { ctx.save(); ctx.scale(-1, 1); ctx.fillText(label, -42, 74); ctx.restore(); }
+  else ctx.fillText(label, 42, 74);
   ctx.shadowBlur = 0;
 
   // Rigging to the gondola.
@@ -434,7 +462,7 @@ export function drawAirship(ctx, x, y, scale, opts = {}) {
     ctx.quadraticCurveTo(-70 + i * 30, 252, -44 + i * 22, 258);
     ctx.stroke();
   }
-  const parcelColors = ['#c9a15c', '#a9713d', '#d8b878', '#8f5a33', '#c08547', '#e0c184'];
+  const parcelColors = ['#e4572e', '#2a9d8f', '#e9c46a', '#9b5de5', '#ef476f', '#118ab2'];
   for (let i = 0; i < 6; i++) {
     ctx.fillStyle = parcelColors[i];
     roundRect(ctx, -78 + i * 29, 224 + (i % 2) * 9, 27, 24, 3);
@@ -464,7 +492,7 @@ export function drawAirship(ctx, x, y, scale, opts = {}) {
     const fy = 66 + Math.sin(f * Math.PI) * 40 - f * 22;
     ctx.fillStyle = flagColors[i % flagColors.length];
     ctx.beginPath();
-    ctx.moveTo(fx, fy); ctx.lineTo(fx + 17, fy + 2); ctx.lineTo(fx + 8, fy + 20);
+    ctx.moveTo(fx, fy); ctx.lineTo(fx + 22, fy + 2); ctx.lineTo(fx + 11, fy + 27);
     ctx.closePath(); ctx.fill();
   }
   for (let i = 0; i < 9; i++) {
@@ -497,6 +525,52 @@ export function drawAirship(ctx, x, y, scale, opts = {}) {
     ctx.restore();
     ctx.fillStyle = '#ffe9a8';
     ctx.beginPath(); ctx.arc(ex, 132, 5, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // Pirate dressing: black ledger flag, red war lanterns, grapple chains.
+  if (pirate) {
+    ctx.save();
+    ctx.strokeStyle = '#1a1210';
+    ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(30, -108); ctx.lineTo(30, -196); ctx.stroke();
+    const wave = Math.sin(t * 5) * 7;
+    ctx.fillStyle = '#14101e';
+    ctx.beginPath();
+    ctx.moveTo(30, -196);
+    ctx.quadraticCurveTo(92, -208 + wave, 150, -188 + wave);
+    ctx.quadraticCurveTo(94, -172 + wave, 30, -158);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#c22e3a';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.fillStyle = '#f2e3c2';
+    ctx.font = font(40, 900);
+    ctx.textAlign = 'center';
+    if (flip) { ctx.save(); ctx.scale(-1, 1); ctx.fillText('§', -88, -168 + wave * 0.5); ctx.restore(); }
+    else ctx.fillText('§', 88, -168 + wave * 0.5);
+    const warLanterns = ['#ff2e4d', '#ff7a1a', '#ffd166', '#ff2e9a', '#c22e3a'];
+    for (let i = 0; i < 7; i++) {
+      const lx = -150 + i * 50;
+      const ly = 118 + Math.sin(t * 2.6 + i * 1.4) * 4;
+      const gl = ctx.createRadialGradient(lx, ly, 1, lx, ly, 24);
+      gl.addColorStop(0, '#fff6cf');
+      gl.addColorStop(0.4, warLanterns[i % warLanterns.length]);
+      gl.addColorStop(1, 'rgba(255,46,77,0)');
+      ctx.fillStyle = gl;
+      ctx.beginPath(); ctx.ellipse(lx, ly, 13, 17, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.strokeStyle = 'rgba(16,12,18,0.95)';
+    ctx.lineWidth = 3.4;
+    for (const gx of [-60, 70]) {
+      ctx.beginPath();
+      ctx.moveTo(gx, 206);
+      ctx.quadraticCurveTo(gx + 16, 252, gx + 4, 288);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(gx + 4, 296, 13, Math.PI * 0.15, Math.PI * 1.25);
+      ctx.stroke();
+    }
+    ctx.restore();
   }
 
   // Nose lamp beam.
