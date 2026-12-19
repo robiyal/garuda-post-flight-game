@@ -118,7 +118,7 @@ function stageRecorderScene() {
   campaign.surrenders = 0;
   campaign.hull = {
     envelope: 78, 'port engine': 86, 'starboard engine': 82,
-    rudder: 91, 'cargo net': 74, gondola: 89,
+    rudder: 91, 'cargo net': 65, gondola: 89,
   };
   campaign.sortieScores = SORTIES.map((s, i) =>
     Math.round((120 + i * 60) * 10 * (0.9 + (i % 3) * 0.04)));
@@ -169,7 +169,7 @@ function drawFlightScene(t) {
   // Pirate ship: second-largest subject whenever a captain threatens.
   const captain = flight.sortie.captain ? CAPTAINS[flight.sortie.captain - 1] : null;
   if (captain && !flight.captainMet) {
-    drawAirship(ctx, 1022, 218, 0.66, {
+    drawAirship(ctx, 1005, 238, 0.58, {
       roll: -0.04, t: t + 2, pirate: true, flip: true,
       hull: '#7a2e35', hullDark: '#471a20', stripe: '#d9a441',
       label: captain.ship.toUpperCase(),
@@ -180,7 +180,7 @@ function drawFlightScene(t) {
 
   // The courier, dominant, banking with the pilot's roll.
   const bob = Math.sin(t * 1.3) * 7;
-  drawAirship(ctx, 512, 246 + bob, 1.02, {
+  drawAirship(ctx, 468, 208 + bob, 0.75, {
     roll: flight.roll * 0.32 - 0.02, t,
     damage: 100 - hullAverage(campaign),
   });
@@ -193,7 +193,7 @@ function drawFlightScene(t) {
 
   // Big flight numbers: storm timer, score, combo, best.
   panel(ctx, 18, 14, 560, 92, 'rgba(10,40,54,0.82)');
-  bigNumber(ctx, 38, 30, 'STORM CLOCK', formatClock(flight.clockSec - flight.elapsedSec), '', '#ffd166');
+  bigNumber(ctx, 38, 30, 'SORTIE CLOCK', formatClock(flight.clockSec - flight.elapsedSec), '', '#ffd166');
   bigNumber(ctx, 238, 30, 'SCORE', campaign.scoreCr.toLocaleString('en-US'), 'cr');
   ctx.save();
   ctx.font = font(13, 800);
@@ -237,7 +237,7 @@ function drawFlightScene(t) {
 
   drawGoalsChecklist(ctx, campaign, flight, 18, 118);
   drawChart(ctx, flight, 18, 326);
-  drawDamageDiagram(ctx, campaign, 1010, 326);
+  drawDamageDiagram(ctx, campaign, 1010, 408);
 
   if (flight.decision) {
     drawDecisionPanel(ctx, flight.decision, 356, 384, 640);
