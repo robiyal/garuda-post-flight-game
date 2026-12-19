@@ -36,7 +36,7 @@ export function drawGauge(ctx, x, y, r, label, value, min, max, unit, dangerLow 
   ctx.translate(x, y);
   const face = ctx.createRadialGradient(0, -8, 6, 0, 0, r);
   face.addColorStop(0, faceTop);
-  face.addColorStop(1, '#101a30');
+  face.addColorStop(1, '#24365c');
   ctx.fillStyle = face;
   ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
   ctx.strokeStyle = '#d9a441';
