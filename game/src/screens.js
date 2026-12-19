@@ -88,7 +88,7 @@ export function drawTurnaroundScreen(ctx, campaign, t, selected = 1) {
   ctx.fillStyle = '#ffd166';
   const next = SORTIES[Math.min(campaign.sortieIndex, 8)];
   ctx.fillText(
-    `Next: ${next.name} (${next.from} → ${next.to}, ${next.nm} NM) · storm clock ${campaign.stormMinutesLeft} min · fuel ${Math.round(campaign.fuelKg)}kg · hull ${hullAverage(campaign)}%`,
+    `Next: ${next.name} (${next.from} → ${next.to}, ${next.nm} NM) · campaign storm budget ${campaign.stormMinutesLeft} min · fuel ${Math.round(campaign.fuelKg)}kg · hull ${hullAverage(campaign)}%`,
     640, 118);
   ctx.restore();
 
@@ -151,7 +151,7 @@ export function drawRecorderScreen(ctx, campaign, t, finalGrade = 'S') {
   ctx.fillStyle = '#fff3cf';
   ctx.shadowColor = 'rgba(0,0,0,0.7)';
   ctx.shadowBlur = 8;
-  ctx.fillText('EVERY PARCEL HOME — FLIGHT RECORDER', 56, 74);
+  ctx.fillText(`${campaign.deliveredTotal} OF ${parcelCount()} HOME — FLIGHT RECORDER`, 56, 74);
   ctx.shadowBlur = 0;
   ctx.font = font(21, 800);
   ctx.fillStyle = '#ffd166';
