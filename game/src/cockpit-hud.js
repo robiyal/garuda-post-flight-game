@@ -117,12 +117,14 @@ export function drawChart(ctx, flight, x, y, w = 252, h = 128) {
   // Island blobs along the route.
   const islands = [[0.08, 0.66, 17], [0.3, 0.4, 23], [0.52, 0.62, 15],
     [0.7, 0.34, 20], [0.9, 0.55, 18]];
-  ctx.fillStyle = 'rgba(120,190,150,0.75)';
-  for (const [fx, fy, r] of islands) {
+  const islandColors = ['rgba(90,220,160,0.85)', 'rgba(240,200,90,0.85)',
+    'rgba(120,200,255,0.85)', 'rgba(255,140,180,0.85)', 'rgba(190,150,255,0.85)'];
+  islands.forEach(([fx, fy, r], i) => {
+    ctx.fillStyle = islandColors[i % islandColors.length];
     ctx.beginPath();
     ctx.ellipse(x + fx * w, y + 34 + fy * (h - 52), r, r * 0.55, 0.4, 0, Math.PI * 2);
     ctx.fill();
-  }
+  });
   ctx.strokeStyle = 'rgba(255,209,102,0.9)';
   ctx.lineWidth = 2.4;
   ctx.setLineDash([7, 6]);
@@ -148,13 +150,13 @@ export function drawChart(ctx, flight, x, y, w = 252, h = 128) {
 }
 
 export function drawDamageDiagram(ctx, campaign, x, y) {
-  panel(ctx, x, y, 252, 168, 'rgba(44,22,40,0.86)');
+  panel(ctx, x, y, 252, 168, 'rgba(20,52,72,0.88)');
   ctx.save();
   ctx.font = font(15, 900);
   ctx.fillStyle = '#ffd166';
   ctx.fillText('AIRFRAME', x + 16, y + 26);
   // Mini airship silhouette with part labels.
-  ctx.fillStyle = 'rgba(201,111,53,0.9)';
+  ctx.fillStyle = 'rgba(230,110,50,0.95)';
   ctx.beginPath(); ctx.ellipse(x + 126, y + 58, 88, 27, 0, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = '#5d3a1e';
   roundRect(ctx, x + 82, y + 86, 88, 20, 8); ctx.fill();
@@ -175,24 +177,24 @@ export function drawDamageDiagram(ctx, campaign, x, y) {
 
 export function drawDecisionPanel(ctx, decision, x, y, w = 560) {
   const h = 196;
-  panel(ctx, x, y, w, h, 'rgba(26,10,18,0.9)');
+  panel(ctx, x, y, w, h, 'rgba(52,14,44,0.92)');
   ctx.save();
-  drawCaptainPortrait(ctx, x + 66, y + 72, 108, decision.captain);
+  drawCaptainPortrait(ctx, x + 76, y + 66, 136, decision.captain);
   ctx.font = font(17, 900);
   ctx.fillStyle = '#ff9d7a';
-  ctx.fillText('MANIFEST READ — PIRATE INTERCEPT', x + 134, y + 34);
+  ctx.fillText('MANIFEST READ — PIRATE INTERCEPT', x + 156, y + 34);
   ctx.font = font(19, 800);
   ctx.fillStyle = '#fff3cf';
-  ctx.fillText(`${decision.captain.name}`, x + 134, y + 60);
+  ctx.fillText(`${decision.captain.name}`, x + 156, y + 60);
   ctx.font = font(16, 700);
   ctx.fillStyle = 'rgba(255,232,200,0.92)';
-  wrapText(ctx, `"${decision.captain.radio}"`, x + 134, y + 84, w - 152, 20);
+  wrapText(ctx, `"${decision.captain.radio}"`, x + 156, y + 84, w - 174, 20);
   // Two costed choices, numbers from the flight model.
   const bw = (w - 36) / 2;
   choiceBox(ctx, x + 12, y + 118, bw, 64, '[1] SURRENDER',
-    `${decision.surrenderText} · grade cap ${decision.gradeCap}`, '#7a2e2e');
+    `${decision.surrenderText} · grade cap ${decision.gradeCap}`, '#a02040');
   choiceBox(ctx, x + 24 + bw, y + 118, bw, 64, '[2] RUN',
-    `burn ${decision.runFuelKg}kg fuel · hull risk ${decision.runHullRisk}% · keep prize`, '#1f4d3a');
+    `burn ${decision.runFuelKg}kg fuel · hull risk ${decision.runHullRisk}% · keep prize`, '#0f7a5c');
   ctx.restore();
 }
 
