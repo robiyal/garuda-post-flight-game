@@ -3,7 +3,7 @@
 // synthesized sound, seeded runs (?seed=12345), screenshot scenes
 // (?shot=cover|title|turnaround|recorder|loss).
 import {
-  drawSky, drawAirship, drawTargetRing, drawRunwayIsland, font, panel,
+  drawSky, drawAirship, drawTargetRing, drawRunwayIsland, font, panel, roundRect,
 } from './sky-render.js';
 import {
   bigNumber, drawGaugeStrip, drawGoalsChecklist, drawChart,
@@ -169,7 +169,7 @@ function drawFlightScene(t) {
   // Pirate ship: second-largest subject whenever a captain threatens.
   const captain = flight.sortie.captain ? CAPTAINS[flight.sortie.captain - 1] : null;
   if (captain && !flight.captainMet) {
-    drawAirship(ctx, 978, 196, 0.62, {
+    drawAirship(ctx, 995, 210, 0.62, {
       roll: -0.04, t: t + 2, pirate: true, flip: true,
       hull: '#7a2e35', hullDark: '#471a20', stripe: '#d9a441',
       label: captain.ship.toUpperCase(),
@@ -177,11 +177,6 @@ function drawFlightScene(t) {
   }
 
   drawRunwayIsland(ctx, 1024, 552, 0.82);
-  const ringX = 640 + (flight.ringAt - flight.x) * 1500;
-  if (ringX > 420 && ringX < 1240) {
-    drawTargetRing(ctx, ringX, 338, 54, t,
-      `DROP RING · parcel ${Math.min(8, flight.nextDrop + 1)}/8`);
-  }
 
   // The courier, dominant, banking with the pilot's roll.
   const bob = Math.sin(t * 1.3) * 7;
@@ -190,10 +185,24 @@ function drawFlightScene(t) {
     damage: 100 - hullAverage(campaign),
   });
 
+  const ringX = 640 + (flight.ringAt - flight.x) * 1500;
+  if (ringX > 420 && ringX < 1240) {
+    drawTargetRing(ctx, ringX, 338, 54, t,
+      `DROP RING · parcel ${Math.min(8, flight.nextDrop + 1)}/8`);
+  }
+
   // Big flight numbers: storm timer, score, combo, best.
   panel(ctx, 18, 14, 560, 92, 'rgba(10,40,54,0.82)');
   bigNumber(ctx, 38, 30, 'STORM CLOCK', formatClock(flight.clockSec - flight.elapsedSec), '', '#ffd166');
   bigNumber(ctx, 238, 30, 'SCORE', campaign.scoreCr.toLocaleString('en-US'), 'cr');
+  ctx.save();
+  ctx.font = font(13, 800);
+  ctx.fillStyle = 'rgba(255,222,160,0.92)';
+  ctx.fillText('BEST', 452, 42);
+  ctx.font = font(19, 900);
+  ctx.fillStyle = '#ffe9a8';
+  ctx.fillText(`${campaign.bestCr.toLocaleString('en-US')}cr`, 452, 66);
+  ctx.restore();
   ctx.save();
   ctx.textAlign = 'center';
   if (flight.combo >= 3) {
@@ -201,14 +210,16 @@ function drawFlightScene(t) {
     ctx.fillStyle = '#8fe3a8';
     ctx.shadowColor = 'rgba(60,255,140,0.55)';
     ctx.shadowBlur = 16;
-    ctx.fillText(`ON ROUTE! ×${flight.combo}`, 640, 66);
+    ctx.fillText(`ON ROUTE! ×${flight.combo}`, 706, 66);
     ctx.shadowBlur = 0;
   }
-  ctx.font = font(17, 800);
-  ctx.fillStyle = 'rgba(255,240,214,0.95)';
-  ctx.fillText(
-    `Sortie ${flight.sortie.id}/9 · ${flight.sortie.name} · ${flight.sortie.from} → ${flight.sortie.to} · best ${campaign.bestCr.toLocaleString('en-US')}cr`,
-    640, 96);
+  ctx.font = font(16, 800);
+  const sortieLine = `Sortie ${flight.sortie.id}/9 · ${flight.sortie.name} · ${flight.sortie.from} → ${flight.sortie.to}`;
+  const slw = ctx.measureText(sortieLine).width;
+  ctx.fillStyle = 'rgba(8,13,28,0.82)';
+  roundRect(ctx, 640 - slw / 2 - 14, 74, slw + 28, 30, 9); ctx.fill();
+  ctx.fillStyle = 'rgba(255,240,214,0.98)';
+  ctx.fillText(sortieLine, 640, 95);
   ctx.restore();
 
   // Altitude / speed / heading, the brief's HUD trio, readable shrunk.
@@ -229,7 +240,7 @@ function drawFlightScene(t) {
   drawDamageDiagram(ctx, campaign, 1010, 326);
 
   if (flight.decision) {
-    drawDecisionPanel(ctx, flight.decision, 356, 392, 640);
+    drawDecisionPanel(ctx, flight.decision, 356, 384, 640);
   } else if (message && performance.now() / 1000 < messageUntil) {
     panel(ctx, 330, 500, 620, 58, 'rgba(8,13,28,0.85)');
     ctx.save();
