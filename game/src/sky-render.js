@@ -278,10 +278,12 @@ export function drawTargetRing(ctx, x, y, r, t = 0, label = '') {
     ctx.save();
     ctx.font = font(19, 800);
     ctx.textAlign = 'center';
+    const lw = ctx.measureText(label).width;
+    ctx.fillStyle = 'rgba(8,13,28,0.9)';
+    roundRect(ctx, x - 112 - lw / 2 - 12, y - r - 42, lw + 24, 32, 9); ctx.fill();
+    ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 1.8; ctx.stroke();
     ctx.fillStyle = '#ffe9a8';
-    ctx.shadowColor = 'rgba(0,0,0,0.7)';
-    ctx.shadowBlur = 6;
-    ctx.fillText(label, x, y - r - 16);
+    ctx.fillText(label, x - 112, y - r - 19);
     ctx.restore();
   }
 }
