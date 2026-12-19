@@ -257,21 +257,28 @@ export function drawTargetRing(ctx, x, y, r, t = 0, label = '') {
   ctx.rotate(Math.sin(t * 0.8) * 0.05);
   const pulse = 1 + Math.sin(t * 3) * 0.045;
   ctx.scale(pulse, pulse);
-  ctx.shadowColor = 'rgba(255,196,80,0.9)';
+  // Dark backing ring first: keeps the gold ring readable against the
+  // bright dawn sky (V4 dawn palette washed the pale gold out).
+  ctx.strokeStyle = 'rgba(46,22,8,0.92)';
+  ctx.lineWidth = 19;
+  ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
+  ctx.shadowColor = 'rgba(255,150,30,0.95)';
   ctx.shadowBlur = 26;
-  ctx.strokeStyle = '#ffd166';
+  ctx.strokeStyle = '#ff9f1c';
   ctx.lineWidth = 11;
   ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
   ctx.shadowBlur = 0;
   ctx.strokeStyle = '#fff3cf';
   ctx.lineWidth = 3.4;
   ctx.beginPath(); ctx.arc(0, 0, r - 9, 0, Math.PI * 2); ctx.stroke();
-  ctx.fillStyle = '#ffd166';
   for (let i = 0; i < 8; i++) {
     const a = (i / 8) * Math.PI * 2 + t * 0.5;
+    ctx.fillStyle = '#ff9f1c';
+    ctx.strokeStyle = 'rgba(46,22,8,0.92)';
+    ctx.lineWidth = 2.4;
     ctx.beginPath();
     ctx.arc(Math.cos(a) * r, Math.sin(a) * r, 6.5, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.fill(); ctx.stroke();
   }
   ctx.restore();
   if (label) {
@@ -280,10 +287,12 @@ export function drawTargetRing(ctx, x, y, r, t = 0, label = '') {
     ctx.textAlign = 'center';
     const lw = ctx.measureText(label).width;
     ctx.fillStyle = 'rgba(8,13,28,0.9)';
-    roundRect(ctx, x - 112 - lw / 2 - 12, y - r - 42, lw + 24, 32, 9); ctx.fill();
+    // Pill sits 136px left of ring centre so its right edge clears the
+    // pirate ship's PEMBURU GARUDA label (was covering the P).
+    roundRect(ctx, x - 136 - lw / 2 - 12, y - r - 42, lw + 24, 32, 9); ctx.fill();
     ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 1.8; ctx.stroke();
     ctx.fillStyle = '#ffe9a8';
-    ctx.fillText(label, x - 112, y - r - 19);
+    ctx.fillText(label, x - 136, y - r - 19);
     ctx.restore();
   }
 }
