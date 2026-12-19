@@ -10,7 +10,7 @@ import { HULL_PARTS, hullAverage, worstHullPart } from './flight-model.js';
 
 export function drawTitleScreen(ctx, campaign, t) {
   drawSky(ctx, t, 0.3);
-  drawAirship(ctx, 330, 218, 0.78, { roll: -0.03, t });
+  drawAirship(ctx, 318, 194, 0.9, { roll: -0.03, t });
   ctx.save();
   ctx.textAlign = 'left';
   ctx.shadowColor = 'rgba(0,0,0,0.6)';
@@ -21,8 +21,8 @@ export function drawTitleScreen(ctx, campaign, t) {
   ctx.shadowBlur = 0;
   ctx.font = font(27, 800);
   ctx.fillStyle = '#ffd166';
-  ctx.fillText('Deliver 72 parcels across a living archipelago —', 616, 168);
-  ctx.fillText('5 pirate captains read your manifest.', 616, 202);
+  ctx.fillText('Deliver 72 parcels across a living archipelago —', 616, 170);
+  ctx.fillText('5 pirate captains read your manifest.', 616, 206);
   ctx.font = font(19, 700);
   ctx.fillStyle = 'rgba(255,240,214,0.95)';
   ctx.fillText('9 named routes · 32,400cr of cargo · 3 refit types · storm clock', 616, 234);
@@ -31,7 +31,7 @@ export function drawTitleScreen(ctx, campaign, t) {
   // Sortie board: the title numbers, proven in frame.
   panel(ctx, 56, 392, 1168, 252, 'rgba(8,13,28,0.88)');
   ctx.save();
-  ctx.font = font(19, 900);
+  ctx.font = font(20, 900);
   ctx.fillStyle = '#ffd166';
   ctx.fillText('SORTIE BOARD — 9 ROUTES × 8 PARCELS = 72 PARCELS', 82, 426);
   ctx.font = font(15, 800);
@@ -50,7 +50,7 @@ export function drawTitleScreen(ctx, campaign, t) {
       roundRect(ctx, 74, y - 14, 1132, 19, 5);
       ctx.fill();
     }
-    ctx.font = font(15.5, current ? 900 : 700);
+    ctx.font = font(16, current ? 900 : 700);
     ctx.fillStyle = current ? '#fff3cf' : 'rgba(240,230,210,0.9)';
     ctx.fillText(`${sortie.id}. ${sortie.name}`, 82, y);
     ctx.fillText(`${sortie.from} → ${sortie.to}`, 392, y);
@@ -75,7 +75,7 @@ export function drawTitleScreen(ctx, campaign, t) {
 
 export function drawTurnaroundScreen(ctx, campaign, t, selected = 1) {
   drawSky(ctx, t, 0.45);
-  drawAirship(ctx, 640, 196, 0.54, { roll: 0.02, t, damage: 100 - hullAverage(campaign) });
+  drawAirship(ctx, 640, 186, 0.5, { roll: 0.02, t, damage: 100 - hullAverage(campaign) });
   ctx.save();
   ctx.textAlign = 'center';
   ctx.font = font(54, 900);
@@ -100,14 +100,14 @@ export function drawTurnaroundScreen(ctx, campaign, t, selected = 1) {
   ];
   cards.forEach((card, i) => {
     const x = 86 + i * 384;
-    const y = 356;
+    const y = 364;
     const active = i === selected;
-    panel(ctx, x, y, 356, 238, active ? 'rgba(46,26,14,0.94)' : 'rgba(8,13,28,0.88)');
+    panel(ctx, x, y, 356, 230, active ? 'rgba(46,26,14,0.94)' : 'rgba(8,13,28,0.88)');
     ctx.save();
     if (active) {
       ctx.strokeStyle = '#ffd166';
       ctx.lineWidth = 3.4;
-      roundRect(ctx, x, y, 356, 238, 12);
+      roundRect(ctx, x, y, 356, 230, 12);
       ctx.stroke();
     }
     ctx.font = font(17, 900);
