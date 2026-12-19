@@ -30,7 +30,7 @@ export function bigNumber(ctx, x, y, label, value, unit, color = '#fff3cf') {
   ctx.restore();
 }
 
-export function drawGauge(ctx, x, y, r, label, value, min, max, unit, dangerLow = false, faceTop = '#2c3a5c') {
+export function drawGauge(ctx, x, y, r, label, value, min, max, unit, dangerLow = false, faceTop = '#2c3a5c', display = null) {
   const frac = Math.max(0, Math.min(1, (value - min) / (max - min)));
   ctx.save();
   ctx.translate(x, y);
@@ -65,9 +65,14 @@ export function drawGauge(ctx, x, y, r, label, value, min, max, unit, dangerLow 
   ctx.fillStyle = '#d9a441';
   ctx.beginPath(); ctx.arc(0, 0, 5, 0, Math.PI * 2); ctx.fill();
   ctx.textAlign = 'center';
-  ctx.font = font(19, 900);
+  const valueText = display || `${Math.round(value)}${unit}`;
+  ctx.font = font(valueText.length > 6 ? 15 : 19, 900);
+  const vw = ctx.measureText(valueText).width;
+  ctx.fillStyle = 'rgba(6,10,22,0.88)';
+  roundRect(ctx, -vw / 2 - 6, r * 0.62 - 17, vw + 12, 24, 7); ctx.fill();
+  ctx.strokeStyle = 'rgba(217,164,65,0.8)'; ctx.lineWidth = 1.4; ctx.stroke();
   ctx.fillStyle = '#fff3cf';
-  ctx.fillText(`${Math.round(value)}${unit}`, 0, r * 0.62);
+  ctx.fillText(valueText, 0, r * 0.62);
   ctx.font = font(12.5, 800);
   ctx.fillStyle = 'rgba(255,222,160,0.95)';
   ctx.fillText(label, 0, r + 17);
@@ -78,7 +83,7 @@ export function drawGaugeStrip(ctx, campaign, flight) {
   panel(ctx, 196, 590, 888, 96, 'rgba(8,13,28,0.88)');
   const gauges = [
     ['AIRSPEED', flight.speedKt, 0, 140, 'kt', false],
-    ['ALTITUDE', flight.altitudeFt / 100, 0, 60, '×100ft', false],
+    ['ALTITUDE', flight.altitudeFt / 100, 0, 60, 'ft', false, `${Math.round(flight.altitudeFt)}ft`],
     ['FUEL', campaign.fuelKg, 0, 160, 'kg', true],
     ['HULL', hullAverage(campaign), 0, 100, '%', true],
     ['WIND', Math.abs(flight.windKt), 0, 60, 'kt', false],
@@ -86,7 +91,7 @@ export function drawGaugeStrip(ctx, campaign, flight) {
   ];
   const faceColors = ['#2c4a6b', '#3a5c4a', '#6b4a2c', '#5c2c3a', '#2c5c5e', '#4a2c6b'];
   gauges.forEach((g, i) => {
-    drawGauge(ctx, 278 + i * 146, 632, 35, g[0], g[1], g[2], g[3], g[4], g[5], faceColors[i]);
+    drawGauge(ctx, 278 + i * 146, 632, 35, g[0], g[1], g[2], g[3], g[4], g[5], faceColors[i], g[6] || null);
   });
 }
 
@@ -150,33 +155,82 @@ export function drawChart(ctx, flight, x, y, w = 252, h = 128) {
 }
 
 export function drawDamageDiagram(ctx, campaign, x, y) {
-  panel(ctx, x, y, 252, 168, 'rgba(20,52,72,0.88)');
+  panel(ctx, x, y, 252, 178, 'rgba(20,52,72,0.88)');
   ctx.save();
   ctx.font = font(15, 900);
   ctx.fillStyle = '#ffd166';
   ctx.fillText('AIRFRAME', x + 16, y + 26);
-  // Mini airship silhouette with part labels.
-  ctx.fillStyle = 'rgba(230,110,50,0.95)';
-  ctx.beginPath(); ctx.ellipse(x + 126, y + 58, 88, 27, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.textAlign = 'right';
+  ctx.fillStyle = '#8fe3a8';
+  ctx.fillText(`hull ${hullAverage(campaign)}%`, x + 236, y + 26);
+  ctx.textAlign = 'left';
+  // Mini airship diagram: striped envelope, fins, gondola, engines, net.
+  const cx = x + 126; const cy = y + 56;
+  ctx.fillStyle = '#8a3f22';
+  ctx.beginPath();
+  ctx.moveTo(cx - 78, cy - 4); ctx.lineTo(cx - 104, cy - 30);
+  ctx.lineTo(cx - 92, cy - 2); ctx.lineTo(cx - 104, cy + 22);
+  ctx.lineTo(cx - 76, cy + 10); ctx.closePath(); ctx.fill();
+  const env = ctx.createLinearGradient(0, cy - 30, 0, cy + 30);
+  env.addColorStop(0, '#ffe0ae'); env.addColorStop(0.45, '#c96f35');
+  env.addColorStop(1, '#6e3418');
+  ctx.fillStyle = env;
+  ctx.beginPath(); ctx.ellipse(cx, cy, 86, 29, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.save();
+  ctx.beginPath(); ctx.ellipse(cx, cy, 86, 29, 0, 0, Math.PI * 2); ctx.clip();
+  const tones = ['rgba(160,60,90,0.35)', 'rgba(240,220,140,0.35)',
+    'rgba(60,160,140,0.32)', 'rgba(70,110,200,0.3)', 'rgba(200,90,40,0.35)'];
+  for (let i = 0; i < 6; i++) {
+    ctx.fillStyle = tones[i % tones.length];
+    ctx.fillRect(cx - 86 + i * 29, cy - 30, 29, 60);
+  }
+  ctx.fillStyle = '#f2c14e'; ctx.fillRect(cx - 88, cy + 9, 176, 6);
+  ctx.restore();
+  ctx.strokeStyle = 'rgba(255,220,160,0.7)'; ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.ellipse(cx, cy, 86, 29, 0, 0, Math.PI * 2); ctx.stroke();
+  ctx.fillStyle = '#fff3cf';
+  ctx.font = font(13, 900); ctx.textAlign = 'center';
+  ctx.fillText('GARUDA POST', cx, cy + 4);
+  ctx.textAlign = 'left';
+  // Rigging, gondola with lit windows, twin engines, parcel net.
+  ctx.strokeStyle = 'rgba(20,14,10,0.9)'; ctx.lineWidth = 1.8;
+  for (const [ex, gx] of [[-52, -34], [-16, -14], [28, 16], [62, 38]]) {
+    ctx.beginPath(); ctx.moveTo(cx + ex, cy + 24); ctx.lineTo(cx + gx, cy + 40); ctx.stroke();
+  }
   ctx.fillStyle = '#5d3a1e';
-  roundRect(ctx, x + 82, y + 86, 88, 20, 8); ctx.fill();
+  roundRect(ctx, cx - 46, cy + 40, 92, 17, 7); ctx.fill();
+  ctx.fillStyle = '#d9a441'; ctx.fillRect(cx - 46, cy + 40, 92, 3);
+  ctx.fillStyle = '#ffe9a8';
+  for (let i = 0; i < 4; i++) ctx.fillRect(cx - 34 + i * 20, cy + 46, 11, 8);
+  for (const sx of [-58, 48]) {
+    ctx.fillStyle = '#2c3a5c';
+    ctx.beginPath(); ctx.arc(cx + sx, cy + 48, 8, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#d9a441'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = '#ffd166';
+    ctx.beginPath(); ctx.arc(cx + sx, cy + 48, 2.6, 0, Math.PI * 2); ctx.fill();
+  }
+  const parcelColors = ['#e4572e', '#2a9d8f', '#e9c46a', '#9b5de5'];
+  parcelColors.forEach((c, i) => {
+    ctx.fillStyle = c;
+    roundRect(ctx, cx - 30 + i * 16, cy + 59, 14, 10, 2); ctx.fill();
+  });
   ctx.font = font(13.5, 700);
   HULL_PARTS.forEach((part, i) => {
     const col = i % 2;
     const row = Math.floor(i / 2);
     const px = x + 16 + col * 122;
-    const py = y + 128 + row * 17 - 6;
+    const py = y + 141 + row * 15;
     const value = campaign.hull[part];
     ctx.fillStyle = value > 60 ? 'rgba(240,230,210,0.92)'
       : value > 35 ? '#ffd166' : '#ff8a6b';
     const short = { envelope:'envelope', 'port engine':'port eng.', 'starboard engine':'stbd eng.', rudder:'rudder', 'cargo net':'cargo net', gondola:'gondola' }[part];
-    ctx.fillText(`${short} ${Math.round(value)}%`, px, py + 12);
+    ctx.fillText(`${short} ${Math.round(value)}%`, px, py);
   });
   ctx.restore();
 }
 
 export function drawDecisionPanel(ctx, decision, x, y, w = 560) {
-  const h = 196;
+  const h = 202;
   panel(ctx, x, y, w, h, 'rgba(52,14,44,0.92)');
   ctx.save();
   drawCaptainPortrait(ctx, x + 76, y + 66, 136, decision.captain);
@@ -191,9 +245,9 @@ export function drawDecisionPanel(ctx, decision, x, y, w = 560) {
   wrapText(ctx, `"${decision.captain.radio}"`, x + 156, y + 84, w - 174, 20);
   // Two costed choices, numbers from the flight model.
   const bw = (w - 36) / 2;
-  choiceBox(ctx, x + 12, y + 118, bw, 64, '[1] SURRENDER',
+  choiceBox(ctx, x + 12, y + 122, bw, 70, '[1] SURRENDER',
     `${decision.surrenderText} · grade cap ${decision.gradeCap}`, '#a02040');
-  choiceBox(ctx, x + 24 + bw, y + 118, bw, 64, '[2] RUN',
+  choiceBox(ctx, x + 24 + bw, y + 122, bw, 70, '[2] RUN',
     `burn ${decision.runFuelKg}kg fuel · hull risk ${decision.runHullRisk}% · keep prize`, '#0f7a5c');
   ctx.restore();
 }
@@ -208,10 +262,10 @@ function choiceBox(ctx, x, y, w, h, title, body, fill) {
   ctx.stroke();
   ctx.font = font(19, 900);
   ctx.fillStyle = '#fff8e6';
-  ctx.fillText(title, x + 14, y + 26);
+  ctx.fillText(title, x + 14, y + 25);
   ctx.font = font(13.5, 700);
   ctx.fillStyle = 'rgba(255,240,214,0.95)';
-  wrapText(ctx, body, x + 14, y + 47, w - 26, 17);
+  wrapText(ctx, body, x + 14, y + 46, w - 26, 16);
   ctx.restore();
 }
 
