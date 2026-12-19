@@ -60,16 +60,16 @@ function islandLayer(ctx, baseY, amp, color, seed, volcanoAt = -1) {
 
 export function drawSky(ctx, t = 0, storm = 0.35) {
   const sky = ctx.createLinearGradient(0, 0, 0, H);
-  sky.addColorStop(0, '#101a38');
-  sky.addColorStop(0.2, '#26305e');
-  sky.addColorStop(0.36, '#3a2a6e');
-  sky.addColorStop(0.44, '#14586e');
-  sky.addColorStop(0.5, '#7a3555');
-  sky.addColorStop(0.62, '#b34a3c');
-  sky.addColorStop(0.74, '#e8833a');
-  sky.addColorStop(0.82, '#f7b955');
-  sky.addColorStop(0.9, '#c97a4a');
-  sky.addColorStop(1, '#1e4a5e');
+  sky.addColorStop(0, '#0a1020');
+  sky.addColorStop(0.3, '#0a1020');
+  sky.addColorStop(0.38, '#4a9ec4');
+  sky.addColorStop(0.44, '#8fc8bc');
+  sky.addColorStop(0.5, '#f2c48d');
+  sky.addColorStop(0.62, '#f79d65');
+  sky.addColorStop(0.74, '#ffb35c');
+  sky.addColorStop(0.82, '#ffd98c');
+  sky.addColorStop(0.9, '#f2a65a');
+  sky.addColorStop(1, '#2a8a9e');
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, W, H);
 
@@ -95,9 +95,9 @@ export function drawSky(ctx, t = 0, storm = 0.35) {
     const cloud = ctx.createRadialGradient(cx, cy + r * 0.4, 6, cx, cy, r);
     const cloudTints = ['255,166,92', '255,120,150', '140,200,220',
       '190,150,255', '255,200,110', '120,230,190'];
-    cloud.addColorStop(0, `rgba(${cloudTints[i % cloudTints.length]},${0.20 + storm * 0.12})`);
-    cloud.addColorStop(0.55, 'rgba(58,44,84,0.72)');
-    cloud.addColorStop(1, 'rgba(30,30,62,0)');
+    cloud.addColorStop(0, `rgba(${cloudTints[i % cloudTints.length]},${0.10 + storm * 0.06})`);
+    cloud.addColorStop(0.55, 'rgba(255,230,200,0.18)');
+    cloud.addColorStop(1, 'rgba(255,240,220,0)');
     ctx.fillStyle = cloud;
     ctx.beginPath(); ctx.ellipse(cx, cy, r * 1.7, r * 0.62, 0, 0, Math.PI * 2); ctx.fill();
   }
@@ -123,13 +123,13 @@ export function drawSky(ctx, t = 0, storm = 0.35) {
 
   // Sea with a sun road.
   const sea = ctx.createLinearGradient(0, 500, 0, H);
-  sea.addColorStop(0, '#8a5240');
-  sea.addColorStop(0.18, '#5e4a63');
-  sea.addColorStop(0.38, '#14707e');
-  sea.addColorStop(0.5, '#1a7a5e');
-  sea.addColorStop(0.62, '#1d4258');
-  sea.addColorStop(0.84, '#14324a');
-  sea.addColorStop(1, '#0d2236');
+  sea.addColorStop(0, '#f2b880');
+  sea.addColorStop(0.18, '#7ec8b8');
+  sea.addColorStop(0.38, '#2aa8b8');
+  sea.addColorStop(0.5, '#35b88a');
+  sea.addColorStop(0.62, '#17788e');
+  sea.addColorStop(0.84, '#17788e');
+  sea.addColorStop(1, '#17788e');
   ctx.fillStyle = sea;
   ctx.fillRect(0, 505, W, H - 505);
   ctx.save();
@@ -147,9 +147,9 @@ export function drawSky(ctx, t = 0, storm = 0.35) {
   }
   ctx.restore();
 
-  islandLayer(ctx, 512, 46, 'rgba(96,52,110,0.88)', 1.3, 2);
-  islandLayer(ctx, 548, 38, 'rgba(24,84,84,0.94)', 4.1, -1);
-  islandLayer(ctx, 604, 30, '#14382e', 7.7, -1);
+  islandLayer(ctx, 512, 46, 'rgba(120,170,110,0.9)', 1.3, 2);
+  islandLayer(ctx, 548, 38, 'rgba(46,140,96,0.95)', 4.1, -1);
+  islandLayer(ctx, 604, 30, '#1e6e4a', 7.7, -1);
 
   // Lighthouse on the near island, beam sweeping.
   ctx.save();
