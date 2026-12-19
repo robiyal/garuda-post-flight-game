@@ -165,7 +165,7 @@ export function goalsMet(campaign, flight) {
     hullAverage(campaign) > 60,
     campaign.fuelKg >= 10,
     campaign.surrenders === 0,
-    flight.elapsedSec < flight.clockSec,
+    flight.landed === true && flight.elapsedSec < flight.clockSec,
   ];
 }
 
