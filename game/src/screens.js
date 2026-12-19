@@ -1,7 +1,8 @@
 // GARUDA POST screens: quantified title + sortie board, turnaround
 // pick-1-of-3, flight-recorder audit (win) and the loss screen.
 // Every number shown is counted from catalog-data.js or the campaign.
-import { font, panel, roundRect, drawSky, drawAirship, drawCaptainPortrait } from './sky-render.js';
+import { font, panel, roundRect, drawSky, drawAirship, drawCaptainPortrait, drawTargetRing } from './sky-render.js';
+import { drawGauge } from './cockpit-hud.js';
 import { wrapText, formatClock } from './cockpit-hud.js';
 import {
   SORTIES, CAPTAINS, REFITS, TURNAROUND, parcelCount, catalogTotalCr, sortieValue,
@@ -70,6 +71,133 @@ export function drawTitleScreen(ctx, campaign, t) {
   ctx.shadowColor = 'rgba(0,0,0,0.7)';
   ctx.shadowBlur = 6;
   ctx.fillText('ENTER — fly sortie 1      ·      ↑↓ pitch · ←→ roll · W/S throttle · SPACE drop parcel', 640, 682);
+  ctx.restore();
+}
+
+
+// Cockpit view: final approach over the strait — dashboard, lit gauges,
+// throttle quadrant, runway and drop ring ahead through the windscreen.
+export function drawCockpitScreen(ctx, campaign, flight, t) {
+  drawSky(ctx, t, 0.4);
+  // Perspective runway on the island ahead, converging to the horizon.
+  ctx.save();
+  ctx.fillStyle = '#175c46';
+  ctx.beginPath();
+  ctx.moveTo(210, 720); ctx.lineTo(520, 438); ctx.lineTo(770, 438); ctx.lineTo(1080, 720);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#e8dcc0';
+  ctx.beginPath();
+  ctx.moveTo(450, 720); ctx.lineTo(600, 442); ctx.lineTo(690, 442); ctx.lineTo(850, 720);
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = '#8c2321';
+  ctx.lineWidth = 7;
+  ctx.setLineDash([34, 26]);
+  ctx.beginPath(); ctx.moveTo(654, 716); ctx.lineTo(645, 446); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = '#ffd166';
+  for (let i = 0; i < 7; i++) {
+    const f = i / 6;
+    const y = 452 + f * 248;
+    const spread = 34 + f * 104;
+    for (const side of [-1, 1]) {
+      ctx.beginPath(); ctx.arc(645 + side * spread, y, 3 + f * 5, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  ctx.restore();
+  drawTargetRing(ctx, 645, 372, 52, t, `DROP RING · parcel ${Math.min(8, flight.nextDrop + 1)}/8`);
+  // Windscreen frame + pillars.
+  ctx.save();
+  ctx.strokeStyle = 'rgba(24,16,12,0.95)';
+  ctx.lineWidth = 26;
+  ctx.beginPath(); ctx.moveTo(96, 720); ctx.lineTo(300, 120); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(1184, 720); ctx.lineTo(980, 120); ctx.stroke();
+  ctx.lineWidth = 20;
+  ctx.beginPath(); ctx.moveTo(280, 112); ctx.lineTo(1000, 112); ctx.stroke();
+  ctx.restore();
+  // Identity + catalog numbers on the glare shield.
+  panel(ctx, 330, 18, 620, 78, 'rgba(10,40,54,0.88)');
+  ctx.save();
+  ctx.textAlign = 'center';
+  ctx.font = font(34, 900);
+  ctx.fillStyle = '#fff3cf';
+  ctx.fillText('GARUDA POST — COCKPIT VIEW', 640, 56);
+  ctx.font = font(17, 800);
+  ctx.fillStyle = '#ffd166';
+  ctx.fillText('72 parcels · 9 routes · 5 pirate captains · 32,400cr catalog', 640, 82);
+  ctx.restore();
+  // HUD trio, brief requirement, readable shrunk.
+  panel(ctx, 24, 18, 286, 78, 'rgba(64,20,74,0.88)');
+  panel(ctx, 970, 18, 286, 78, 'rgba(64,20,74,0.88)');
+  ctx.save();
+  ctx.font = font(14, 800);
+  ctx.fillStyle = 'rgba(255,222,160,0.92)';
+  ctx.fillText('ALTITUDE   SPEED   HEADING', 44, 44);
+  ctx.font = font(30, 900);
+  ctx.fillStyle = '#fff3cf';
+  ctx.fillText(`${Math.round(flight.altitudeFt)}ft ${Math.round(flight.speedKt)}kt ${String(Math.round(flight.headingDeg)).padStart(3, '0')}°`, 42, 82);
+  ctx.font = font(14, 800);
+  ctx.fillStyle = 'rgba(255,222,160,0.92)';
+  ctx.fillText(`FINAL APPROACH · ${flight.sortie.to.toUpperCase()}`, 990, 44);
+  ctx.font = font(24, 900);
+  ctx.fillStyle = '#8fe3a8';
+  ctx.fillText(flight.gear ? 'GEAR DOWN · FLAPS 2' : 'GEAR UP', 990, 80);
+  ctx.restore();
+  // Dashboard: teak panel, six big gauges, yoke, throttle quadrant.
+  ctx.save();
+  const dash = ctx.createLinearGradient(0, 500, 0, 720);
+  dash.addColorStop(0, '#4a2f1a');
+  dash.addColorStop(0.12, '#2c1c10');
+  dash.addColorStop(1, '#17100a');
+  ctx.fillStyle = dash;
+  ctx.beginPath();
+  ctx.moveTo(0, 720); ctx.lineTo(0, 548);
+  ctx.quadraticCurveTo(640, 492, 1280, 548);
+  ctx.lineTo(1280, 720); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = '#d9a441';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(0, 548); ctx.quadraticCurveTo(640, 492, 1280, 548); ctx.stroke();
+  ctx.restore();
+  const gauges = [
+    ['AIRSPEED', flight.speedKt, 0, 140, 'kt', false, '#2c4a6b', null],
+    ['ALTITUDE', flight.altitudeFt / 100, 0, 60, 'ft', false, '#3a5c4a', `${Math.round(flight.altitudeFt)}ft`],
+    ['FUEL', campaign.fuelKg, 0, 160, 'kg', true, '#6b4a2c', null],
+    ['HULL', hullAverage(campaign), 0, 100, '%', true, '#5c2c3a', null],
+    ['WIND', Math.abs(flight.windKt), 0, 60, 'kt', false, '#2c5c5e', null],
+    ['HEADING', flight.headingDeg, 0, 360, '°', false, '#4a2c6b', `${String(Math.round(flight.headingDeg)).padStart(3, '0')}°`],
+  ];
+  gauges.forEach((g, i) => {
+    drawGauge(ctx, 196 + i * 152, 612, 50, g[0], g[1], g[2], g[3], g[4], g[5], g[6], g[7]);
+  });
+  // Yoke + throttle quadrant + system lamps.
+  ctx.save();
+  ctx.strokeStyle = '#0d0a08';
+  ctx.lineWidth = 17;
+  ctx.beginPath(); ctx.arc(640, 756, 92, Math.PI * 1.12, Math.PI * 1.88); ctx.stroke();
+  ctx.strokeStyle = '#d9a441';
+  ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.arc(640, 756, 92, Math.PI * 1.12, Math.PI * 1.88); ctx.stroke();
+  ctx.font = font(15, 900);
+  ctx.fillStyle = '#ffd166';
+  ctx.fillText('THROTTLE', 1120, 576);
+  ctx.fillStyle = 'rgba(255,255,255,0.16)';
+  roundRect(ctx, 1152, 590, 20, 86, 9); ctx.fill();
+  const th = Math.max(0, Math.min(1, flight.throttle));
+  ctx.fillStyle = '#ff9f1c';
+  roundRect(ctx, 1152, 590 + (1 - th) * 86, 20, th * 86, 9); ctx.fill();
+  ctx.fillStyle = '#c22e3a';
+  ctx.beginPath(); ctx.arc(1162, 590 + (1 - th) * 86, 15, 0, Math.PI * 2); ctx.fill();
+  ctx.font = font(20, 900);
+  ctx.fillStyle = '#fff3cf';
+  ctx.fillText(`${Math.round(th * 100)}%`, 1136, 706);
+  const lamps = [['GEAR', flight.gear], ['FLAPS', flight.flaps], ['BRAKES', flight.brakes]];
+  lamps.forEach(([text, on], i) => {
+    ctx.fillStyle = on ? '#8fe3a8' : 'rgba(120,130,150,0.55)';
+    ctx.beginPath(); ctx.arc(52, 596 + i * 38, 8, 0, Math.PI * 2); ctx.fill();
+    ctx.font = font(16, 900);
+    ctx.fillStyle = on ? '#fff3cf' : 'rgba(200,205,220,0.65)';
+    ctx.fillText(text, 70, 602 + i * 38);
+  });
   ctx.restore();
 }
 
