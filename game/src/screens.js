@@ -105,6 +105,12 @@ export function drawCockpitScreen(ctx, campaign, flight, t) {
   }
   ctx.restore();
   drawTargetRing(ctx, 645, 372, 52, t, `DROP RING · parcel ${Math.min(8, flight.nextDrop + 1)}/8`);
+  ctx.save();
+  const dawn = ctx.createRadialGradient(645, 330, 40, 645, 330, 720);
+  dawn.addColorStop(0, 'rgba(255,214,140,0.34)');
+  dawn.addColorStop(1, 'rgba(255,180,90,0)');
+  ctx.fillStyle = dawn; ctx.fillRect(0, 0, 1280, 720);
+  ctx.restore();
   // Windscreen frame + pillars.
   ctx.save();
   ctx.strokeStyle = 'rgba(24,16,12,0.95)';
@@ -145,9 +151,9 @@ export function drawCockpitScreen(ctx, campaign, flight, t) {
   // Dashboard: teak panel, six big gauges, yoke, throttle quadrant.
   ctx.save();
   const dash = ctx.createLinearGradient(0, 500, 0, 720);
-  dash.addColorStop(0, '#4a2f1a');
-  dash.addColorStop(0.12, '#2c1c10');
-  dash.addColorStop(1, '#17100a');
+  dash.addColorStop(0, '#8a5c30');
+  dash.addColorStop(0.12, '#5d3d20');
+  dash.addColorStop(1, '#33220f');
   ctx.fillStyle = dash;
   ctx.beginPath();
   ctx.moveTo(0, 720); ctx.lineTo(0, 548);
