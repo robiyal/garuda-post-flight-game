@@ -10,7 +10,7 @@ import {
   drawDamageDiagram, drawDecisionPanel, drawControlsFooter, formatClock,
 } from './cockpit-hud.js';
 import {
-  drawTitleScreen, drawTurnaroundScreen, drawRecorderScreen, drawLossScreen,
+  drawTitleScreen, drawCockpitScreen, drawTurnaroundScreen, drawRecorderScreen, drawLossScreen,
 } from './screens.js';
 import {
   newCampaign, startSortie, stepFlight, dropParcel, resolveDecision,
@@ -108,6 +108,17 @@ function stageCoverScene() {
   screen = 'fly';
 }
 
+function stageCockpitScene() {
+  stageCoverScene();
+  flight.altitudeFt = 820;
+  flight.speedKt = 64;
+  flight.throttle = 0.42;
+  flight.gear = true;
+  flight.flaps = true;
+  flight.decision = null;
+  screen = 'cockpit';
+}
+
 function stageRecorderScene() {
   campaign = newCampaign(seed);
   campaign.sortieIndex = 8;
@@ -169,25 +180,25 @@ function drawFlightScene(t) {
   // Pirate ship: second-largest subject whenever a captain threatens.
   const captain = flight.sortie.captain ? CAPTAINS[flight.sortie.captain - 1] : null;
   if (captain && !flight.captainMet) {
-    drawAirship(ctx, 1005, 238, 0.58, {
+    drawAirship(ctx, 1012, 216, 0.48, {
       roll: -0.04, t: t + 2, pirate: true, flip: true,
       hull: '#7a2e35', hullDark: '#471a20', stripe: '#d9a441',
       label: captain.ship.toUpperCase(),
     });
   }
 
-  drawRunwayIsland(ctx, 1024, 552, 0.82);
+  drawRunwayIsland(ctx, 640, 548, 0.72);
 
   // The courier, dominant, banking with the pilot's roll.
   const bob = Math.sin(t * 1.3) * 7;
-  drawAirship(ctx, 468, 208 + bob, 0.75, {
+  drawAirship(ctx, 575, 232 + bob, 0.92, {
     roll: flight.roll * 0.32 - 0.02, t,
     damage: 100 - hullAverage(campaign),
   });
 
-  const ringX = 640 + (flight.ringAt - flight.x) * 1500;
-  if (ringX > 420 && ringX < 1240) {
-    drawTargetRing(ctx, ringX, 338, 54, t,
+  const ringX = 688 + (flight.ringAt - flight.x) * 900;
+  if (ringX > 420 && ringX < 880) {
+    drawTargetRing(ctx, ringX, 466, 46, t,
       `DROP RING · parcel ${Math.min(8, flight.nextDrop + 1)}/8`);
   }
 
@@ -236,11 +247,10 @@ function drawFlightScene(t) {
   ctx.restore();
 
   drawGoalsChecklist(ctx, campaign, flight, 18, 118);
-  drawChart(ctx, flight, 18, 326);
-  drawDamageDiagram(ctx, campaign, 1010, 408);
+  drawChart(ctx, flight, 18, 322);
 
   if (flight.decision) {
-    drawDecisionPanel(ctx, flight.decision, 356, 384, 640);
+    drawDecisionPanel(ctx, flight.decision, 886, 334, 376);
   } else if (message && performance.now() / 1000 < messageUntil) {
     panel(ctx, 330, 500, 620, 58, 'rgba(8,13,28,0.85)');
     ctx.save();
@@ -253,11 +263,12 @@ function drawFlightScene(t) {
 
   drawGaugeStrip(ctx, campaign, flight);
   drawControlsFooter(ctx,
-    'UP/DOWN pitch · LEFT/RIGHT roll · Q/E rudder · W/S throttle · F flaps · G gear · B brakes · SPACE drop parcel · 1 surrender · 2 run · M sound');
+    'UP/DOWN pitch · LEFT/RIGHT roll · Q/E rudder · W/S throttle · F flaps · G gear · B brakes · C cockpit view · SPACE drop parcel · 1 surrender · 2 run');
 }
 
 function draw(t) {
   if (screen === 'title') drawTitleScreen(ctx, campaign, t);
+  else if (screen === 'cockpit') drawCockpitScreen(ctx, campaign, flight, t);
   else if (screen === 'turnaround') drawTurnaroundScreen(ctx, campaign, t, turnaroundPick);
   else if (screen === 'recorder') drawRecorderScreen(ctx, campaign, t, 'S');
   else if (screen === 'loss') drawLossScreen(ctx, campaign, flight, t);
@@ -268,7 +279,7 @@ let last = performance.now();
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
-  if (screen === 'fly' && !shot) {
+  if ((screen === 'fly' || screen === 'cockpit') && !shot) {
     input.pitch = (keys.ArrowUp ? 1 : 0) - (keys.ArrowDown ? 1 : 0);
     input.roll = (keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0);
     if (keys.KeyW) flight.throttle = Math.min(1, flight.throttle + dt * 0.5);
@@ -319,7 +330,8 @@ window.addEventListener('keydown', (event) => {
     if (event.code === 'Digit1') chooseTurnaround(0);
     if (event.code === 'Digit2') chooseTurnaround(1);
     if (event.code === 'Digit3') chooseTurnaround(2);
-  } else if (screen === 'fly') {
+  } else if (screen === 'fly' || screen === 'cockpit') {
+    if (event.code === 'KeyC') screen = screen === 'fly' ? 'cockpit' : 'fly';
     if (event.code === 'Digit1') chooseDecision('surrender');
     if (event.code === 'Digit2') chooseDecision('run');
     if (event.code === 'KeyF') flight.flaps = !flight.flaps;
@@ -346,7 +358,7 @@ canvas.addEventListener('click', (event) => {
     const index = Math.floor((x - 86) / 384);
     if (y > 356 && y < 594 && index >= 0 && index <= 2) chooseTurnaround(index);
   } else if (screen === 'fly' && flight.decision) {
-    if (y > 510 && y < 574) chooseDecision(x < 676 ? 'surrender' : 'run');
+    if (x > 886 && y > 468 && y < 584) chooseDecision(y < 526 ? 'surrender' : 'run');
   }
 });
 
@@ -354,6 +366,7 @@ if (shot === 'cover') stageCoverScene();
 else if (shot === 'turnaround') stageTurnaroundScene();
 else if (shot === 'recorder') stageRecorderScene();
 else if (shot === 'loss') stageLossScene();
+else if (shot === 'cockpit') stageCockpitScene();
 else if (shot === 'title') screen = 'title';
 
 // Headless playability proof (?selftest=1): a heuristic pilot flies a
