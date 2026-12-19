@@ -3,7 +3,7 @@
 // synthesized sound, seeded runs (?seed=12345), screenshot scenes
 // (?shot=cover|title|turnaround|recorder|loss).
 import {
-  drawSky, drawAirship, drawTargetRing, drawRunwayIsland, font, panel, roundRect,
+  drawSky, drawAirship, drawChaseAirship, drawTargetRing, drawRunwayIsland, font, panel, roundRect,
 } from './sky-render.js';
 import {
   bigNumber, drawGaugeStrip, drawGoalsChecklist, drawChart,
@@ -180,7 +180,7 @@ function drawFlightScene(t) {
   // Pirate ship: second-largest subject whenever a captain threatens.
   const captain = flight.sortie.captain ? CAPTAINS[flight.sortie.captain - 1] : null;
   if (captain && !flight.captainMet) {
-    drawAirship(ctx, 1012, 216, 0.48, {
+    drawAirship(ctx, 1032, 198, 0.42, {
       roll: -0.04, t: t + 2, pirate: true, flip: true,
       hull: '#7a2e35', hullDark: '#471a20', stripe: '#d9a441',
       label: captain.ship.toUpperCase(),
@@ -191,14 +191,13 @@ function drawFlightScene(t) {
 
   // The courier, dominant, banking with the pilot's roll.
   const bob = Math.sin(t * 1.3) * 7;
-  drawAirship(ctx, 575, 232 + bob, 0.92, {
+  drawChaseAirship(ctx, 578, 238 + bob, 0.78, {
     roll: flight.roll * 0.32 - 0.02, t,
-    damage: 100 - hullAverage(campaign),
   });
 
   const ringX = 652 + (flight.ringAt - flight.x) * 900;
   if (ringX > 420 && ringX < 880) {
-    drawTargetRing(ctx, ringX, 488, 44, t,
+    drawTargetRing(ctx, ringX, 462, 42, t,
       `DROP RING · parcel ${Math.min(8, flight.nextDrop + 1)}/8`);
   }
 
