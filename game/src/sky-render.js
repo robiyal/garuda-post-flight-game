@@ -74,7 +74,7 @@ export function drawSky(ctx, t = 0, storm = 0.35) {
   ctx.fillRect(0, 0, W, H);
 
   // Copper sun with a hard glow, low over the strait.
-  const sunX = 1072, sunY = 368;
+  const sunX = 648, sunY = 316;
   const glow = ctx.createRadialGradient(sunX, sunY, 10, sunX, sunY, 330);
   glow.addColorStop(0, 'rgba(255,214,130,0.95)');
   glow.addColorStop(0.25, 'rgba(255,160,70,0.55)');
@@ -150,6 +150,35 @@ export function drawSky(ctx, t = 0, storm = 0.35) {
   islandLayer(ctx, 512, 46, 'rgba(120,170,110,0.9)', 1.3, 2);
   islandLayer(ctx, 548, 38, 'rgba(46,140,96,0.95)', 4.1, -1);
   islandLayer(ctx, 604, 30, '#1e6e4a', 7.7, -1);
+
+  // Foreground karst stacks + a perspective sea channel converging on
+  // the sun: three depth planes (sky, islands, karst) like a chase view.
+  ctx.save();
+  ctx.strokeStyle = 'rgba(255,220,150,0.35)';
+  ctx.lineWidth = 2;
+  for (const fx of [180, 420, 860, 1120]) {
+    ctx.beginPath(); ctx.moveTo(648, 512); ctx.lineTo(fx, 720); ctx.stroke();
+  }
+  const karst = (kx, kh, kw, tone) => {
+    ctx.fillStyle = tone;
+    ctx.beginPath();
+    ctx.moveTo(kx - kw, 720);
+    ctx.quadraticCurveTo(kx - kw * 0.72, 720 - kh * 0.72, kx - kw * 0.3, 720 - kh);
+    ctx.quadraticCurveTo(kx + kw * 0.34, 720 - kh * 1.04, kx + kw * 0.58, 720 - kh * 0.6);
+    ctx.quadraticCurveTo(kx + kw * 0.86, 720 - kh * 0.3, kx + kw, 720);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(255,190,110,0.28)';
+    ctx.beginPath();
+    ctx.moveTo(kx - kw * 0.3, 720 - kh);
+    ctx.quadraticCurveTo(kx + kw * 0.1, 720 - kh * 0.82, kx + kw * 0.2, 720 - kh * 0.4);
+    ctx.lineTo(kx - kw * 0.08, 720 - kh * 0.38);
+    ctx.closePath(); ctx.fill();
+  };
+  karst(64, 210, 92, 'rgba(16,58,52,0.92)');
+  karst(1218, 238, 104, 'rgba(13,50,48,0.94)');
+  karst(330, 118, 58, 'rgba(22,84,66,0.75)');
+  karst(968, 104, 52, 'rgba(22,84,66,0.7)');
+  ctx.restore();
 
   // Lighthouse on the near island, beam sweeping.
   ctx.save();
@@ -289,10 +318,10 @@ export function drawTargetRing(ctx, x, y, r, t = 0, label = '') {
     ctx.fillStyle = 'rgba(8,13,28,0.9)';
     // Pill sits 136px left of ring centre so its right edge clears the
     // pirate ship's PEMBURU GARUDA label (was covering the P).
-    roundRect(ctx, x - 136 - lw / 2 - 12, y - r - 42, lw + 24, 32, 9); ctx.fill();
+    roundRect(ctx, x - 70 - lw / 2 - 12, y + r + 12, lw + 24, 32, 9); ctx.fill();
     ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 1.8; ctx.stroke();
     ctx.fillStyle = '#ffe9a8';
-    ctx.fillText(label, x - 136, y - r - 19);
+    ctx.fillText(label, x - 70, y + r + 35);
     ctx.restore();
   }
 }
@@ -334,6 +363,9 @@ export function drawAirship(ctx, x, y, scale, opts = {}) {
   ctx.translate(x, y);
   ctx.rotate(roll);
   ctx.scale(scale * (flip ? -1 : 1), scale);
+  // Soft shadow far below + rim light: the ship floats in depth, not flat.
+  ctx.fillStyle = 'rgba(8,30,40,0.30)';
+  ctx.beginPath(); ctx.ellipse(24, 330, 250, 30, 0, 0, Math.PI * 2); ctx.fill();
 
   // Tail fins.
   ctx.fillStyle = hullDark;
