@@ -169,7 +169,7 @@ function drawFlightScene(t) {
   // Pirate ship: second-largest subject whenever a captain threatens.
   const captain = flight.sortie.captain ? CAPTAINS[flight.sortie.captain - 1] : null;
   if (captain && !flight.captainMet) {
-    drawAirship(ctx, 995, 210, 0.62, {
+    drawAirship(ctx, 1022, 218, 0.66, {
       roll: -0.04, t: t + 2, pirate: true, flip: true,
       hull: '#7a2e35', hullDark: '#471a20', stripe: '#d9a441',
       label: captain.ship.toUpperCase(),
@@ -180,7 +180,7 @@ function drawFlightScene(t) {
 
   // The courier, dominant, banking with the pilot's roll.
   const bob = Math.sin(t * 1.3) * 7;
-  drawAirship(ctx, 498, 238 + bob, 0.94, {
+  drawAirship(ctx, 512, 246 + bob, 1.02, {
     roll: flight.roll * 0.32 - 0.02, t,
     damage: 100 - hullAverage(campaign),
   });
