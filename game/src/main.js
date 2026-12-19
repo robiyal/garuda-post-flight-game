@@ -100,7 +100,7 @@ function stageCoverScene() {
   flight.combo = 8;
   flight.bestCombo = 8;
   flight.nextDrop = 6;
-  flight.ringAt = 0.75;
+  flight.ringAt = 0.73;
   flight.parcelsAboard.forEach((parcel, i) => {
     if (i < 6) parcel.delivered = true;
   });
@@ -169,8 +169,8 @@ function drawFlightScene(t) {
   // Pirate ship: second-largest subject whenever a captain threatens.
   const captain = flight.sortie.captain ? CAPTAINS[flight.sortie.captain - 1] : null;
   if (captain && !flight.captainMet) {
-    drawAirship(ctx, 1012, 138, 0.5, {
-      roll: 0.05, t: t + 2, pirate: true,
+    drawAirship(ctx, 978, 196, 0.62, {
+      roll: -0.04, t: t + 2, pirate: true, flip: true,
       hull: '#7a2e35', hullDark: '#471a20', stripe: '#d9a441',
       label: captain.ship.toUpperCase(),
     });
@@ -191,7 +191,7 @@ function drawFlightScene(t) {
   });
 
   // Big flight numbers: storm timer, score, combo, best.
-  panel(ctx, 18, 14, 560, 92, 'rgba(8,13,28,0.78)');
+  panel(ctx, 18, 14, 560, 92, 'rgba(10,40,54,0.82)');
   bigNumber(ctx, 38, 30, 'STORM CLOCK', formatClock(flight.clockSec - flight.elapsedSec), '', '#ffd166');
   bigNumber(ctx, 238, 30, 'SCORE', campaign.scoreCr.toLocaleString('en-US'), 'cr');
   ctx.save();
@@ -212,7 +212,7 @@ function drawFlightScene(t) {
   ctx.restore();
 
   // Altitude / speed / heading, the brief's HUD trio, readable shrunk.
-  panel(ctx, 972, 14, 290, 92, 'rgba(30,18,52,0.8)');
+  panel(ctx, 972, 14, 290, 92, 'rgba(64,20,74,0.84)');
   ctx.save();
   ctx.font = font(15, 800);
   ctx.fillStyle = 'rgba(255,222,160,0.92)';
