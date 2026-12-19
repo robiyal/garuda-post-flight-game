@@ -196,9 +196,9 @@ function drawFlightScene(t) {
     damage: 100 - hullAverage(campaign),
   });
 
-  const ringX = 688 + (flight.ringAt - flight.x) * 900;
+  const ringX = 652 + (flight.ringAt - flight.x) * 900;
   if (ringX > 420 && ringX < 880) {
-    drawTargetRing(ctx, ringX, 466, 46, t,
+    drawTargetRing(ctx, ringX, 488, 44, t,
       `DROP RING · parcel ${Math.min(8, flight.nextDrop + 1)}/8`);
   }
 
